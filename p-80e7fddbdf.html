@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LiftX 邀请码">
+<title>LiftX Pro 邀请码发放</title>
+<style>
+  :root {
+    --deep: #1C2520;
+    --bg: #F5F2ED;
+    --card: #FFFDF9;
+    --card-used: #EFECE6;
+    --ink: #191E1B;
+    --muted: #666B66;
+    --line: rgba(25, 30, 27, 0.09);
+    --accent: #B9572F;
+    --accent-active: #9B4522;
+    --used-btn: #C8C4BC;
+    --used-btn-ink: #6D6A64;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
+  body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+
+  .lock-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+  }
+  .lock-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 12px 32px rgba(28,37,32,0.08);
+  }
+  .lock-card h1 { margin: 0; font-size: 20px; font-weight: 800; color: var(--deep); }
+  .lock-card p { margin: 8px 0 16px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .lock-input {
+    width: 100%;
+    height: 46px;
+    border: 1.5px solid rgba(25,30,27,0.16);
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 16px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+  }
+  .lock-input:focus { border-color: var(--accent); }
+  .lock-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .lock-btn {
+    width: 100%;
+    height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--deep);
+    color: #F3F1EC;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .lock-btn:disabled { opacity: 0.6; }
+  .lock-err { margin-top: 10px; font-size: 13px; color: #B9382F; min-height: 18px; }
+
+  .app { display: none; }
+  .app.ready { display: block; }
+
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--deep);
+    color: #F3F1EC;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+  }
+  .title { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .sub { font-size: 12px; color: rgba(243,241,236,0.68); margin-top: 2px; }
+  .stats { display: flex; gap: 8px; margin-top: 10px; }
+  .stat { flex: 1; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 10px; text-align: center; }
+  .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .stat span { font-size: 11px; color: rgba(243,241,236,0.66); }
+
+  .controls { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .tabs { display: flex; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 3px; flex-shrink: 0; }
+  .tab { border: 0; background: transparent; color: rgba(243,241,236,0.75); font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+  .tab.active { background: #F3F1EC; color: var(--deep); }
+  .search { flex: 1; min-width: 0; border: 0; border-radius: 10px; background: rgba(255,255,255,0.12); color: #F3F1EC; font-size: 14px; padding: 7px 10px; outline: none; }
+  .search::placeholder { color: rgba(243,241,236,0.5); }
+
+  .toolbar { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .mini-btn { border: 1px solid rgba(243,241,236,0.22); background: rgba(255,255,255,0.06); color: #F3F1EC; font-size: 12px; padding: 5px 10px; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+  .mini-btn:active { opacity: 0.7; }
+
+  .tpl-box { display: none; margin-top: 10px; background: rgba(0,0,0,0.22); border-radius: 12px; padding: 10px; }
+  .tpl-box.open { display: block; }
+  .tpl-box label { display: block; font-size: 11px; color: rgba(243,241,236,0.72); margin-bottom: 6px; }
+  .tpl-box textarea { width: 100%; min-height: 68px; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; background: rgba(255,255,255,0.08); color: #fff; font-size: 13px; line-height: 1.5; padding: 8px; resize: vertical; }
+  .tpl-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+  .list { max-width: 680px; margin: 12px auto 0; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .row.used { background: var(--card-used); }
+  .left { min-width: 0; flex: 1; }
+  .meta { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .idx { font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(185, 87, 47, 0.12); color: var(--accent); }
+  .badge.backup { background: rgba(25, 30, 27, 0.07); color: var(--muted); }
+  .badge.used-tag { background: rgba(25, 30, 27, 0.10); color: #5C5A55; }
+  .time { font-size: 10px; color: #8B8881; }
+  .code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.03em; color: var(--ink); word-break: break-all; }
+  .row.used .code { color: #8A867E; text-decoration: line-through; }
+
+  .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .copy-btn { border: 0; border-radius: 11px; background: var(--accent); color: #FFFDF9; font-size: 14px; font-weight: 700; min-width: 72px; height: 42px; padding: 0 14px; cursor: pointer; touch-action: manipulation; }
+  .copy-btn:active { background: var(--accent-active); transform: scale(0.97); }
+  .row.used .copy-btn { background: var(--used-btn); color: var(--used-btn-ink); }
+  .undo-btn { border: 1px solid rgba(25, 30, 27, 0.14); background: transparent; color: #77746D; font-size: 12px; height: 42px; padding: 0 9px; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
+
+  .empty { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 14px; }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px); background: rgba(28, 37, 32, 0.94); color: #F3F1EC; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 50; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<section class="lock-screen" id="lock-screen">
+  <form class="lock-card" id="lock-form">
+    <h1>LiftX Pro 邀请码</h1>
+    <p>数据已端到端加密。输入访问口令后会在本机解密，勾选记住后下次免输。</p>
+    <input id="pass-input" class="lock-input" type="password" placeholder="输入访问口令" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    <label class="lock-remember"><input type="checkbox" id="pass-remember" checked> 在此手机记住口令（下次打开直接进入）</label>
+    <button class="lock-btn" id="unlock-btn" type="submit">解锁</button>
+    <div class="lock-err" id="lock-err"></div>
+  </form>
+</section>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="title">LiftX Pro 邀请码（1个月免费·不续期）</div>
+    <div class="sub">有效期至 2027-06-05 · 点右侧「复制」自动标为已用</div>
+    <div class="stats">
+      <div class="stat"><b id="s-unused">500</b><span>未用</span></div>
+      <div class="stat"><b id="s-used">0</b><span>已用</span></div>
+      <div class="stat"><b id="s-total">500</b><span>总计</span></div>
+    </div>
+    <div class="controls">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="all">全部</button>
+        <button class="tab" data-filter="unused">未用</button>
+        <button class="tab" data-filter="used">已用</button>
+      </div>
+      <input id="search" class="search" type="search" placeholder="搜序号或码..." autocomplete="off">
+    </div>
+    <div class="toolbar">
+      <button class="mini-btn" id="btn-next">⚡ 复制下一个未用</button>
+      <button class="mini-btn" id="btn-tpl">话术模板</button>
+      <button class="mini-btn" id="btn-export">备份进度</button>
+      <button class="mini-btn" id="btn-import">恢复进度</button>
+      <button class="mini-btn" id="btn-lock">锁定</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="tpl-box" id="tpl-box">
+      <label>复制内容模板（<code>{CODE}</code> 会自动替换为当前邀请码）：</label>
+      <textarea id="tpl-input"></textarea>
+      <div class="tpl-actions">
+        <button class="mini-btn" id="btn-tpl-save">保存模板</button>
+        <button class="mini-btn" id="btn-tpl-reset">恢复默认</button>
+      </div>
+    </div>
+  </header>
+  <main class="list" id="list"></main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ENCRYPTED = {"v":1,"iter":200000,"salt":"THEWv4B9c5NDJ8plzQy2ag==","iv":"BXlPx62aIqVOdOdZ","ct":"tERyNJMHnZQTEQnqyrO7fwH5tdtYW9UK3qKy+mtR6FbRVoPgTGGhgz4VYIEskF1KJtkQhdyCHHaTkWzpsNbcZwTpRy7gmRZODMnTzpc4cz8iODKPsdPcxOygCpsjxA/5S3lOQni1vGtgsIHVBq63x8XmVXy2Icjg2RS7Ac37CVrt+dMfXooeH2JGUB/1QmXM9BfVK/YiYnj7DP+0nky39dVqbCuZxeqxdxA4lfBejYPxRG+Xezz1jQ5CfUD9B1iZ6h10Chca628t9+0k0HcX0mW8hXKIJJYsfzyJTLFyOq2Uz7zXTXUca7PW2yE42JWitAV5RQpsqT/TGb9uyAQXTYBPnfZRksecmCpsH9/vNIkgHaOi+fHLd5xtwkEOejVBY4eBnPgSk/nzyS1OoiZmLIuKIkI4cGkUb4HHXMEBcF7f5+03O4Rk9P9Uhd9n8txNDbullcWv9OvhPGLmiLsv1DG6baPVepzSQ3qBe+sdvaxF532y4/UZYZnSB0wijgULqc8cFPR8FZMjQxT8vouo21idlP7e+0kUEMd67vuajriKHp+3X0RzUVKopC4Oe3mvy4JnsDi13rfll6uMQ1DTVfpzjy/JAe24UeF3Tzd6Hq0MjOTyAaVApUmUcL4yr3CWJJ+lIzRQhFS04lWjrKc4JorPO+NBIp4m3T39A4htDyZ5i9dU9M4vYTdWboktlrNHS8pUQevlUqqHGjBIq/Z8QvzFYTnB35waULnAxH4d1UEisMFuwPBxNABM7ubAqN5K+5pBZKgBXPrjSpfBaS7S+7z9tDo9HrTnv2WG/xNPk8HPjOnqBqukPDlG83zrtb6uWQN31lHvw2gUSKdqoOxUpg//GeknXLA3Ofi0vx7JAfXDd9jN4HN4h9Mzue0vc/g1WkZIY0YfK69UZcGm/Ua951iwduIED6RdHaE58bIJ9uuqPESRiiVLi+LNjSrupXhvNsG4+wTGdZdQPPEjJk+fxg1CoiC0a1SzQxj2TefRvC6s1ZvRTA/dvlgrZWooEDsycFkKB7J//WGJ9A3o+l6EfYddPIGQ9cGj4qgy0TraSBqaDGAzKmwQQlj2vG9nvVHyAW/BlIV7MM3t91ihEG6RD9Luuw/6hoYPbT2cSh1SZSymC+u6u3C55NWwqdSXxkzFto1upVsXB/4OJQuFHlCgY1IClx+rXRtVlBMB/sTWkJWZun6A0aEO75XMMXmKLDzxUR1UgKqy8HPFSJ3iUWyJ/4bdS7j6OrCPbqJ7ELeJeXNnmwRTUVoRLtaZP5Tx5L6BSauX6XeI8//dIZ9MeYRdphiQCXW/gnUdKdsHcO0lwnoNgneVkIWVENMTP9XLhiKaUahhW1ajtYjjoaHjZYtd2AZPYVfuymdfYK3UyuKdDkBlaPXKO2IuFomFxoUP+czxPO7WYn0xD+/vni+HDwokaYqhO7QLa1xfP9vO3D0RUhwehBkFnf6abVr7Vz55WIy9bSyi/7bb1RrKYO5AgXFy7J85Zg8NJggrAdpotRpu5FSPwq80bFgVzbDy3EJgCfiYOpRcjaAoUjhlR8OKsGT9JH8nV4UUT8kbLJkSHsVFzbiTbwGRqpZtci8hrEmuzvkfWOARG659t6jDwkuo9Nc24LkGd21GOtGmnAI7y+30CVu45hFmyHkltBeO3YPrG+Ddo0tR2npguIA6oyb9PVqjaeF9tw80QZS5FW/4emLvSa6AZ8BfnzNKX4nxX3J+OBzzB2SyKeSHY3eLuvixQmFeKl4AChqG0IcIWfM4NhU+A8TZFzuPiBKp9452MSllEqmhkjwAhlY+ozzkEwQYb+75FPq8KUE0TK76vsCDjDIhz8Rf1eKEnNJw+6jl088SHJOxjw3KlNFmq22V1QePAqBlcx3NBTmV9+KNcWQOWcoB6iFYVCr4tRZx96KwttBmrmHKVwkDDhK/byvW+rV/riicR3vGGeeMngXk60IZDwPluxOUz3ZQTELFpLS9x3ybTYruq9Fvjx0uLLor9SaUdaPD7I658L/49tRo9LuUwQypMDpV9i6M2C7ix1I+q0FGoPEmfVDEgas5o+Bf7G3Nlqg2PcOSDqxi3eTSuTnIDIFgNaOf+01HZxZLLEOHJRkxTbAvS4iHEO15G9sWlR5PkcspywW5DICagMFXphm91g1R1ycGhIQHwJ7loibmvCMuXLz6SNg+AL1zwS1QWcNSsZ35ROXHFg4H9s9fBZ3gPgnhCnp5fFmoHJz4Sw1ybQXrGwUKczV4Xe+LFe99UfKNwR7RP303g3atjShNr5BwU6IvLVC2de0g2UUcjnsbVeVH9gLVMd7+DmVTyTQ/Xx2DQv+A1q2SuS9i6G0snLtdK5BBACUuP3GwBMtcOL4kvOMUGVT3w/DQebnh0+HkUbZqGQyTkG8ZvR7bT1O/3mUZOr3sHDgQQDo1sV+iUy/TU01RRii2mqpiyXPIuSNm5I7Uj9rEbihmoqgDcYUvPrSVqg/3PDEZzgw7zdBsw1fJfvGObc3Von2iiLZnKy+gTT1tU6f4cw2wAKyhs+6Ni93d9f7dfsOvUGNic/vELPoTWMDWfMhYCB05c5Kh54Qifb4V4xBTDYj33Rt5uZ3QnBCpDYBbs9BnUFpt7ChjFpOqIcc8/ZVZ8svF0OCcNjV7UT2dYTNw7abosbOv8UqbyFfvHpJLu5gwrIVAucuEgxyZ/gRg3QbH3G+51BgHFCtXnC2bhMX6d+81c7drEN1bZjbumg02RxZ74B3arw4aWG/4jSKlXv6Jevzmztp52LJdWv1Rf/oyj4E9C3SwED5AxfYeyhKwselc+2s1UUAbLN0lT8PJkKye87inEohu3hNhbogkbODNX/TMQgQBqsiCvZxLpwKRWHzwFojmIwWLBtkeDfOlP5HdkT0/XPNzXOV4UUEoqUfBKMM+Npeuvs63uSdDmsTEDcckhpOKHatP32QH4mLksSVm+mRBmNFoWcrIOh+0alD0Z9cQFJL7lTxk0vfgRXEG6IkNzstmKSiEO6OiSGUmzBW3b+seNrFVsqktof0HmP0yVkwAeNbPG6j6ocIoghwydd45pDNgi6MmGzkiQYbgDSnd9YNRHWzxVeT8VK5gvqRJ/CIF1v6wdE2mcdy8otjngjcvWuMyT2y26f35Rb6JlmlV79iapLIjSUOzve8o1LlwXnz2mYwkMGmtEopl8bKTY1qMM80mrtNWiXdZs3wF+W5fuRE0EgvYODIYGYK7oJxmSpW0NL8KsXvibAeNKe32t9MhdbPjSQx6Im3Tp9eSUOeggGoGqPXWqX/W+9L3K6y0P/ern2z495Lo++HhWAX58mOp2AT3TMD7G22795URs5+69F3vMVbIEUFmWKdLKWSSJ2gR/BabyrslF7XSptsfFaSDcyageHI6M+lO/EhXrBNtE90294ApJDYUr3xHVvRjbIGSJZ0vO41pKox7fCKza4/r/FRZpGzJr/yfMX9ZaFVwVrDPD5xb4TTwr/oyk8kDpW0cmBj7aMK25THafGFCsUhuF4nFDNAUkUhidN3Rzns3YL8tgeuobhp2l44xY0rToOQcMUCiLXNR2kPsCsDMzKQZDay/Hxbk5VpNQl8jMhabvHT+97evBiNaBQpu8sk7XGRitP4u1fS3idLiVoR+ShJkXu8NL7CfLoQo3FfeHmXacQhGxvwB3dZQcIG8hFXxHUj9xd32HvJfMXUvzLnjpMj9JoiNnyri4xU+tZ6nNoxMmk0uIIIBxPUoG69JODR3tt56oF9QOmNOnzwI18elPdcHZ5+LA7XZNmEbV1UFDNkfsyuCFe04+0oeKZwhALL4YNiqB335BgqZtU+rbiXIRPpVLmNymk9IwMONF1blrK+kKBxtp9K8uYnYqpVWP3g2mh+552Z1KNFNcHWOs1hslcUCeMWjrWlD2QcOAvEvFsWRzhpgAEg4UQooOVL19y9qtFIUIsDDr18bYKvbfkiDL5DqeGlYyLRpitMIE71Hmuab45ePXnBqF1p8v06JIicuAMZgd1FvCfvm+SaL8qC9Kt0uhn9eQVW+jox91kS39Bhgn2f4YBsef/TODJLDbNM8THgvF6dLS0iPhe0IPFZxmtBOl+aMKJ1Y4+mOUj0KuZ3sp+isQUyagrvn/NMyQN3+5wjyvOiBifQiWCgUAr3T0PGF6Ws/XY8Fb5mufQVhPb9hI8eeAzCgJoikm3kPMyhFkDgbBEwkYcgcbPKAkJL7/5Zd8P+B4UF825RSlEYM6Cru7lNlulRV0o3L0yGb/MdS9cUiOjBLvNV/iMO19ij+VJgjdeK7SMSrQDlEe9A/oi9rwLu36suxPUveGajOzab6v1FJlyWseFunQ8T+R4B1J/NUgdoOC7PuXejAxt1hCxWsxtQlkCq+jPWq7xLh+kOQfBJpxtBfxhoAdj20T8HSXJapKMeFw7iuncOO3LPBNnR+MEDTG11Plyg5Iq8BNwqaZWj/rhhtBnbveR/ilE5f6+9/CgE0gaIhOrLtHycFV1dwYDSHK0lFwPhD3dCC/LqEkM8Dw4I/m5TxFQPEURi+/WSoHDDGLVYm9Q30fINstnRcEvILP6ftZO4JK8tgfJW/39fbCQIPHlrzJS5I2JibWNL6vmECbCunvfXQTcTWaXWcFQxcBc0hmqA2+etZEDrkBLTkiNicZdbqTW/BRVsVkGtknrTYBsR1AA7FvKnTEV7yrqYJq86emMKRMcvBfMr1dFdGp9S+nkJi65UgMHcMBoS6No1Uvz+4TO2oKkTsJf1wyYi9OHLdx6PlWVhfZg5O9wtjAHy5Mdhry1142CSr4ONfLDXyY9rwfdzfOSOgV7MDlygBwp9tQd6sMgpYF/Zw0zU9LVdR2IaivKYfKzNHH73eIGgCYj2+z+QX6r0a5zTLNtOGLK0se/M1imgRU4iIJ+eVkm31MCvTYruLt2ecbuaANoBBOyFI3+mOSQ86OdiQk8CiVdzHhAMAon5CLWKONTkgcbPuycVRiefpyWw57Z8gkNFsELe4fvdDMZzx4xAaoPK76qYrCLi6BZXCtYbzvMk+UTmQC1MA4UokcP7PPMjxiSAGvEoFVfQmE+odcHljTKC7fp4Ge+QrzpoBRjFW0sogX8jJwmjURQWKb4qAb/329o9gHwnuOIkun5p0Ma8NnDoeiLqOO07DjEbImuIdiYKSe0runmhY5zNGDnK5reeKo5kEmeqBFzBADCd1sXjohMOXuKrnIrnD0y5G1dE07BpXxGeufm9DnwiSE5rrzr3wr9TC2cbuSIKH9CtwHlkd62xL6Zj8DHjWx5JPha2ldip6Z2QjW4JgCLVWo7CooJsoKgb0259YCeZt7tqao1+dmqE9GdjrsuWRgnhX9+MBbS6NG1ReP5YF7PlfjLcRbqQelUZHKWL3+jZgvloNIWNd318V9VWYevP/kLebMmaXSUyGE0bd0KCFJUWu9qM7Pgh6FLCqLDmnJM+OnRJb5GFVmSTk7RMhKI8bdxxbs+NtyAb/sFO6NASGR5/qTDERdwhYMn88+tanQaZk9/L+vZ2z1pApmPz6VLz2MXTcUkW2jdCyRzzba/wJjkOGbaaehCmr+tmIhHMQ60fYCqxFxc2jU1ZukeV2RZWNFWf6wEtTCOtq0JdCrwv+afOu+TCmsPDqVZFGf945l/AW1DAUgJfmU4dp52w1giLjq0rOC1qTk9aXCx6+Rs7aZyGejj8Ej4UljdwOqv/OMwt4doy40hjekwnBqq94Fx1fkKfbsELGBnnzcAqLwxMUHTycA9bj4iI2OvY7qFtmiSDRHsrCs5dmZbLPZzpKN1T5mNOjlp7/2mKL6wlyw80zHkQTtWrz52yWQmBeQ314HB8ODfy+dtNVVrjD+qDtPALw7aVFz5i3aeP1gKdQvO0KZMHqQoqgAQ9Bo4lnUs0IWQlFDbHciSgtBj9EwQ32r9Lg62uReDbD5f9NrwLHFFUhYCo5RsZcRZAZyzwfe/xsaN/hfWQUVAjFBS50FOIEGJl5EB6B01Sa+bnqQqKhwBgkQant8D12PtOyldoZuRLoFlsB7DmJVveBnn19v5LezLL14p0NyHR7KY/DmXW73mCOafKEHH+eB0j2iATh4hO/J9eksYbhnHHWW4uPK7EGtwBSdLf6rffPam4bBi/CKBQcJubSiDq0SVCMJY7DNgk8mlVLkixd+2mbRRBw00ldPHqiOT94IX+3f9LxkTOwAzdZQxL1IXh76dKE9RskNEAEPqz7id3YzmiXF0rjHhHJUiYs2kU6yUE8C6/mZzU62gofuLNuozJNK9YHtJvgTbSllLB/2rvbaqWNLtmMYqGkSNgVkdVSPx3puyGH50qB+u33JmFvTuNwzScy1d8RRD+PJFhbHsckJf9TmsBQ86g/he5SFdj1xjVF0oJ0zDOWZPzgW/lJgdBYsWQP3UJXSxfq0UJj4VI5NcF3NkQx8V748mEyM8E4n0Uqjmt9S6DFYiGkBX6dutgusR1MoB6/cSlIlgpt9dHTwQQy8sIpNNBvBBJNWrulDUMUP/7E/lk+a9vg0fzbKW89h9acEmaEpU26aUKOG6G9KEzrWsU1LHMQMQKZd/0zlt2ly2D+dvBSN9HaR+BA6lgPXyCzssruStd585/Mr0CvOWciILCnFp5jm/1ZM+qoSefesDPSrBcmUmnjrXJYSfPZVwmRM6+7FEdrcLmFHlHnfzY3mQxlnx9hELdq9lmXRVvROP9TVadJ923o+YYSUuymHzqrOoNBxQyxiIpK/P8dmHCz/42Tp/ySm8D8pmT04j79mrYaoLyFoK+WHIBY61OvJQzdZLBYNXJVYg66Wa8ZeSFPUpZufUBCgDRCFPiYtFGtfyKwTwGE/QqoI5Mohbqw1uuLrfFjVV4aw3iKHHN987nmHOF7YyBibdLk+M173tJ0P+cFp1pjf0G9JU4oQkule+6/dbiqEhvGoEsfbGbUhS8XGRXwdwyQLnse47tqoCUVvDJBYor1WvcouRS1lzJnoJy12ia8HY1zDO9Hgze15XVimiongGA+C8gFVJftwNfmgdPDE20LUd66fzKhVMKrM4Q5Rowt9RmB5dGmuyubU70/LSMVxsOD46uCw2WWaWug929yCrx/Cr+MW9oJw+PnTpK1qV4qNTZ7MyN+5r67vusBXfBap2SJmgRHFMs56sUPmQnjUfBFXFTaA6SiaRdKgu7Gb6V6QZyxxNUtqlw+1BpNRQoRjo5Hk/q/8vOuR+4/UXnEN72CKl0sj9KmpDiAkW4buBfVU93x/cZ2fj7JpNp65Y3isAhsY3map06azKObiZDDDo3cUGuezIWe5k3W8jowj66VA6oA2gUCWjswyI7rv68rlke6sOme6LLKNE4S3Q7TWSl6Id/A95C3MIrO/lr0QL0SObVQIiJPNAUnkYCshtiwaLoEG/YO7jlsPnT5mfiL3UiCeBnQ8EUVdBcgARmbOUSIbl+unIKmlq5fbHskqSe4NhICtIJl8goFyk0YI2+KvMNmFAE07+lmuc63SmY7cFqTz3UuihJdHnvqmX7tGRqARazrk0nndrHfhU9m/EWK6hgv4MwU9GhpODTvqtq/yPcTgZXMRBp9EMum8XfLEyu+Evwb8K50bh0TLqV2B263wrsdE/Ox8x0Ftabe0VbpNz8sf0GE2orJ3/GbxrpBD6WcEunWT3vE7Tozize6dFWL4zUqqlR1cP+STy11UcQ9NiJuJgShCPDyNwpUg/sOla/LkqaWvRusRXVQed8we50FpLBuYnYYOSUpiL8JrZJcrkmVWVyTU5A+yXO8+OuioTbl0zW4ZTOMOQjS7RppXsIVBjeB1/NFA+duO1DxicsOqVMAXF2EuWLCOrzo7JJWv8vnhCORglCU9vmOy8oPJipm6syBx7ajFdg3pLWG88xuWwqtXxDeGQkextAEwS7E9dPEwAyR3AQIh8bS1y+ZfLvLyES9fFF6EFlxcme+5kj3eQik0h3vZueBdJJIuTg6SPE4D7ceUTTknAA5UkBIsfo/EsIt/xJozQtiNT4zpxXZmxCeoKWLtTBASd60yehc3+jjWltz4GP7uwJJARmeLbp4M03MfmrtuXSDWCoCfSmvLX88NfyFL2gmolrzb/qH3oNCAiqKyda/DXYk9MlYimt68UDiGQ3N3d92td4xD9eiViVUzwXOnGOmbFXGDeAwcqc+DPxx6oeYCde6bmw6GePqkrjDunrO0EroChUPG83deUjY203+xoY/oiV9/yRFbeta8DIg2TFxD4V/Lj4i4e5E0sqaQJerO1AiaGuEBPap6ef97KBvwpJUdGbi241cpMhIO3SBryhdfwU8CTen1mC9+3E73clFsOYzxm5HZPw6Tj/66YEsQ/vvKMt9vvVQJltoUKbUOq2lgS/YtWmMpgeKyOLGYxlUpZCQMZM2nLE6bgG7JZanllRGC3efl+CGfJ2ZcinYgEwj3ewDpUbp7r8na5KVSm08c/CeNznz0/vdmZdQOgQADDDlz9rcSX8uhAmU4aTP0647Dy3ihipTrVWPXEbKKH2qQ4diMdDBIVTjNci6Gh3aYZBmp+oxVM15Tm2hO/R7rakN92kOP2xL31FnWyWfXBOu/e3dTEmHyR4Vbp5/blahR7XfJukdahK1mMhElbl9M/UMhyIqN+obbk/fiK3p8TbXONZicpcBOoJnrOT/X+YIdiR794gqJUsPKu3a4r3zU7w5FM4E6XlcV4Dyq9wmfNFl/QNC2G5scpOGhGIt3H5+OtxZ6e6NZfLn2ajai00k6ul3q5WsgxO7UPLpeShFTluEGF7fAOwK6cP7jOiYTPf1Dx2UUKS/uNYGvLGysEw09vTxGgP8K8ujgAKUzLPV8PGZ4/KIAOMy5Kg5zmayjqLkTef+se5jQIArIIverbs/KQSCs7gCXV8RyJJ2lugDDgmC7IoiTPoQ8BTrWdIr5nocNiZhmPS001Gq0kr4Gah3FeyeiceDpAssw/Zkz3q+nEQ7G4JM9v1P2yxpl7JVH2ZT1TChFxyx7OdJFuaXpN4CfJ3MOUaPVfANWBOTnIn7+ItEtynIbdoKzo2/nb0sr8i6n2jUs0Yuvvjjy2fyxj2lVuFaTYvLtjJXfe0mLuTARNUsCgkS2SQaE1pwOVxGDbQbIqkiLR30uSuol/gIaPwbPUyw8IZF6Xj3V/rW2T8zyi/X9I0pexNRKpRhDlPM6brVhMNOZU5z5X568zpXKv+2I2eKWzWAnJSMGoWEKx9WBLfE9znyasFijUfFoCeu4t580eWeoaDQTla8z4holVZaqdCaQQtqWqnldO+N/NbSKRkkCPOBUdv6gAFl+LLYCNncegJV5wjCm0hDvKPHqrqZLsQqZiuaj/wd4Nmww0aAAPqrTsLqJo3RbDsa64o4l7eU+/Apy+LtFkaEzUIxWsF7jPLYrfWfBNssGOSsSF4Mg45M4QO9LKa6JMOvcxqHRPxFhi0AhWsjjfLaan3A5FYCEG3y16d3zeG5u2g9/m4d6sD6ZbidFwCwEDDshoQCNuL6CN92klaozWmYN2ufreAal1uv/h0zgQubnbgq2xuToKx45k6mV8yuJAYYpHny9w5R4KSHcKCvCRWe/5AWB8WT0oVYhwrB9RER9dohJF65nRGHfvc77C1Axh/O0XQFBONRGqHlca17IzADWXsdBBFmV2zZu2Dlx+b9wno17YFSH7djdLSq54zm/deoinx5VpgOH6OQJM4rBAn87XCd37Wb2wsNJHvjOyDKXsK+e+1p1/WNP3qqf/q+tjATZgHKTfvSX8F37qH/Sx+4dgOQFp3Ka/gfWbprhCgccQxMlxXlJb+f/3mj8KJbOyJed7F046C7Ud5mhQF+bY4tt9Yl+fh7lmw5IxAWq42VcLlYpLVO/Ua5AE2m1qUsGqgMf0oC2CgaZhRl6XuIi5udERS9129IHjsFj/migNGtTSmFX/EKvgoFpKys1iZVYhoXiz40TWmhWM06TIBYb7sK5/1p1N2qGrJiafUFxyJePViy2b2Hgnr8rUX2l8gemgb/2FgUkiN+FqmF9s+Cz4Szx+dWYi0M8fKk/wuViq3wkS2CHtPwGsr6wbg4wuRt0zVoo4I7TCshRIsPw5VAbiWJjWsozpBgC/H5QlhZptka8x9xmzFiJJP1n6ZboSzyPyO9HA3e5m7dh1Nm2GxfZJaZdpYDDt7TQIu1RWYTCZG+C7Q9E5AtTg3x+XiZMf+x5BLsDDs2ZWq1hTSK7D1Lfk/jjHNPMYR0ruszhQXcuxmJpdYUqgSKop7jiwNL611E9HcTa6I4/dsDAmKHQ5IR4WhHVapWXaqqRBN/2980//cQLtLjCmLq0xF0KX851OQohbEEOn/yod4OrgTPpYBIdIAoO6f0Y2s1maPC9DN2RF2Omv8mm2jkieJEnhw7hokCOlmQ4frZM7vsCHHo7lKxfJejRUGT1J2IZfLcPXQKOc8WZFqiugF/perugCtOESsVM9uRAP+0nu/XdG6da5birRhG3Z/ieukzE2cUO612hM2M6aVxgr8TGul79X6nS2eKjYRwq6NNnjXJvN5Ux70QkklyYHcCzeBT0zbUw9+2dTTpaG1JqjUflbD0fJdTp65nRUP16U5nMBx3hPeh8CudZ6JLgDyPg95oB8JeUuWvfk4PQzhiY7O1+CKf0VOkTOllKl5mr5gvS7dS/9Q32E2luh2EuMOjfbGNexna0FObbU0tdqOZ2BfJlz/k2WDXDQiFUkE/JD7IkJBQeZ54inID2/u+unG6ZSWYfXrbMZUvbCo3OnB1W/eL/6nnRmOZNYA/CaZY3nAvcSXT2QVR+ZOqo0VZ9moFOUKYpBrqDup1eLk18FRms8PUvf5uWGhFsXU8pyRUweqas+x1b+cPaix7V3VJ3i4efXAVqhXQVGzzp6dzNK4aeJWxRCZv1EYwS6DfWL/mQY9w2dVbT413ascxK6tU+9L7ZxBtiIwfanvTRqsditIbX2pENzSm2hAF1KqpPlqz3S5XyJr2jfwKzo1Etxka4W63nxCbTs6Uu4izN7f3v6DzrfYQBt78TH7saKkJPZuNONE+/mGPoHq5mRXeBzXgpR+2M3UkEnUyJRSHxsAlkS8Uekkq7nZ96lESTAI/GswaJl+6b/5DqrlGZkZgmSx/TFgA2O1c/bMxMkpcRhiehcXez9ZTCqKol/1WPJ4+71MjVTHod7HCp7WGf+sU20e0dXtg9y6kq75rDXmR1rLSb8HCslMCsRtxS79IW8R3PJ8h2IunojuyGZ9JpZu2N+CDcgqHrisMWLuOhc1VkTrstGVHO9ticNE2uLX2+xoDsx81Uv68rXwRlXvWGeWbVb+FwYf+L7o3xm9kgIQ9M4vR3BO54I70UipXpY0Z67u2sOOSJJ8i+oBiLp40cJ/VYG9ARAwUICgNME+0iNIo4aTZ3URLXj5U+cxBWlqs3QngtLhexKjg05EOuUDLXXqVYx5l65p32V8zwvTQjDzBtk0NkskHE1z1XAH+3FgjZ9e2i0ovAlbLLkfugQ5nt5qG5sP7S7r/4InWHqcjTofaIZg6WtVUymgrJFnrWa7O+yevxT7npLQ1XInaG2XYZW/Tp01yF5bJX1ZguzSZEW4iVG6pQLgx48WGEpI0zY11+wJ9tQE3sU7Z1XiozFrYQUz9+Tc4L1woBliqzTUBb7UranCpKA8ekyjKP6udFb/HE/5oRLKNrZ2K0QeSbNQjdZ0mB7GeTT4cDwiMxGhjD7r9vSc9FBPGa8HxNVTirKsEPCrcdil0Xwf7IgNVqQsb99El8ix794k3nqrn7CiTuX64ndTbI7ByV6JN3GgEvz9+YjEMcWpJR4i0+/tP+2WfZEUjCXUcXkxO0TSr4duNBomrVJeY/qqAW7R90z7F4H/rjwrgrHt8aSQnreoYx7CqV0UZCARb8zdqOHf/kbXYLGH15TQTR97j0KEEagEH02gjXDDJtVoZrcFllDbaj+iXst0c3JnNVXm64vvHw5p0chzukxj0uzYKP/X6owkAHMgYEJpVMyO23+4uvLnNA00d8mD+nuvK+79VUEF8ivU9zcJ1TPBwbiMzIDUdPL9wiLcjfqxxPuazl46Yv9PChMNvTUzzLzkFQDCuyW/GfZ2SjCl5YHJt+FozbwwMD4qp2M3ESaUFuicv2BtlXX+TxVKWFf7vIBqTvhHgkj2hrEeTY2H87/xq73+Wgw+97Us+luU2k+BGQL++IPqMKpAY0LpylB499UgBr90uyxpqn9dwyQxmRcaik45W+adYinrXdQ6gP9X762yM2NGnEP/hqtKTb5XJ33Jq2i7o1lAgwTNw0UeD7fxqf88Nteprdr9kQqi1N7LyVwYyN2oMq+6lk/ztgkeXxFwqFnnpQXBb9gE5mvANg7+QfLHbQ1Hv0EBANLNNMcyh++8d2ev8G9AtETwNyLANKcdJX8c6lK6ySJQlceXJBPIdakP7aNsSsZBHcT6rNvDmMBbZYzlB3EnhoRgr/OKktSeH8+HHXfu02RC71PWJfCRF6vvdPRqhftWLdtX28sFBuYWegmyE4ZUlGV5ujQwZIV63MaUqa/Q/39XWV2LfhXSt6hCjk37D84cMs/hxgoK61VmVQuk4txriGdKtlKmdqD/FPK2R5m6Hyu5BD2XZ7upcg51vZSblqrKUD3hzFrACyWN4zKW4yIMK9u97dS2qr8cRvPSeafbaU31/9a6SqmkxD4L6/bcqhZP97ZQsU+wtugmGlAGv6UmPEXOayM7I8KI+k09POT/NhIr+s4PbWmJoDeZdX77dneI9uqEpyeXZ2EYm2OFADU4/EUYqmL1+mFmglymnV45t9VcIdMUMus/2iXrGu4iCJ7Z1RrJ1RJEEyc568zBM3zUuxyF0ef66VTGHMAEYR9z8qZU7ULETNyvpvmboF0oN+hYiuRsujNYAQiF7fGM5HiE3OqOnL/MNRQzSoQtmMeWH61iTKatFiY9XaPWUEg4mFMA3oI2Weo/eoDO+xQT7ULEt29MObyKaDJfLoQgBfORyTN3RQgYrHf5peZsy9SG5y+rLQO5DrMDzDTkdd5eHzqgtl5+3TJwtCzO3vuGAZKwh3wErFQAUrQKlEtwae5ORj9Mjn7Ovv+H2tiKErzLWIfaZi7yiU20c/sjW7PROx2WMylCQxvzBOOIuggTT7odHCj9uCVD9Mu1f3Za3QH96lFNJ2U0uggJhvGcvUSYASkdtYos66Q4Vlqo4rb94glXDITMiYnPXczFXvvAX7CoMxmq/0Vcm/HOf89FKi5n7+wZlylkh6+D8k0kmdnwgy3HzbUI48+B0GUz0400SvxdDGUghwVad3keXqm/QnuF9rA6zA3LxuUtHbrkmyzFmttWvFNdyrh+YowTVhIxY+kDCLKGqXiUDU4V6LieL9Xl3VGNpE4iBaj5tCYbPasmqE29EacilEWs4rMrWwXlMajqBryBhR+W93CsogiTCJQLGhdInyWCoP41XiBt5SybhwGtvYK4VX17zrEim5YV8jax3N7OAcUG7pPIyAyT2XDK4uVbhs/UiFaXJE3gD33uO9IZ856kB4SVbaAVEgoDl0BghVPLMq1F5vUokp5fxfm2ff1uy/69uZeJskjaoKfQk3EHljivJZiswP3ofUoI5duG4hMC7peyCMgnC7hjbXkYZrr1PSGMX3VupzXQit4Ngr8/G+rAj4OYJXhURPcr/6et9kSUw+f6ECyR0bH+/bgP7sT9uJvfTzt/lKn23HHG55os+FeAOupqeec0jzycN7hTefqVaDz4NAkCCdHArRp6aY7Hic6+tM0Zv+eK40CavXDHRQ15iUK0x7zKAR2Y+TEs7rkm0unlFU2VLNZ8lRaZ0jlFaxcH2Ak92P+hUWgT3Iu5zd6+eCSMZaDoZf1SvdLR5tfhMX5idcgWDnpihYQmjBeMqbbiy6a1T81LrjkrqdX8Uxrkl1GDnLgrDHP1HVAYc1hEn+FT6D6uLdxbabT8Nhc4QAFIoJWKJrrNSF75jCQknTb+OSKVmVp6Od3dg7BK7nowNdk/+1fd5QyoKZieLoEiaMEQbVj9Ss3o1dhvrpA3ccZ2FGzji/VSbls0altEudkYmTzXFxYsaoFqGvEFnzkU="};
+const STORAGE_KEY = 'liftx_offer_codes_used_688648_v1';
+const TPL_KEY = 'liftx_offer_codes_tpl_v1';
+const PASS_KEY = 'liftx_offer_codes_pass_688648_v1';
+const DEFAULT_TPL = '{CODE}\n用法：App 内「我 → 升级 LiftX Pro → 底部兑换邀请码」';
+
+let CODES = [];
+let usedMap = {};
+try { usedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { usedMap = {}; }
+
+let template = DEFAULT_TPL;
+try {
+  const savedTpl = localStorage.getItem(TPL_KEY);
+  if (savedTpl && savedTpl.trim()) template = savedTpl;
+} catch (_) {}
+
+let currentFilter = 'all';
+let searchText = '';
+let toastTimer = null;
+
+const elLock = document.getElementById('lock-screen');
+const elApp = document.getElementById('app');
+const elPassInput = document.getElementById('pass-input');
+const elPassRemember = document.getElementById('pass-remember');
+const elUnlockBtn = document.getElementById('unlock-btn');
+const elLockErr = document.getElementById('lock-err');
+const elList = document.getElementById('list');
+const elUnused = document.getElementById('s-unused');
+const elUsed = document.getElementById('s-used');
+const elTotal = document.getElementById('s-total');
+const elToast = document.getElementById('toast');
+const elTplBox = document.getElementById('tpl-box');
+const elTplInput = document.getElementById('tpl-input');
+
+elTplInput.value = template;
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+async function decryptCodes(pass) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(pass.trim()), 'PBKDF2', false, ['deriveKey']);
+  const aesKey = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64ToBytes(ENCRYPTED.salt), iterations: ENCRYPTED.iter, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  const plainBuf = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64ToBytes(ENCRYPTED.iv) },
+    aesKey,
+    b64ToBytes(ENCRYPTED.ct)
+  );
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+function saveUsed() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(usedMap)); } catch (_) {}
+}
+
+function showToast(msg) {
+  elToast.textContent = msg;
+  elToast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => elToast.classList.remove('show'), 1800);
+}
+
+function formatTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const h = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return m + '-' + day + ' ' + h + ':' + min;
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  ta.style.left = '-9999px';
+  ta.style.fontSize = '16px';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+  }
+  return fallbackCopy(text);
+}
+
+function buildCopyMessage(code) {
+  return template.replace(/\{CODE\}/g, code);
+}
+
+function updateStats() {
+  let usedCount = 0;
+  for (let i = 0; i < CODES.length; i++) if (usedMap[CODES[i]]) usedCount++;
+  elTotal.textContent = String(CODES.length);
+  elUsed.textContent = String(usedCount);
+  elUnused.textContent = String(CODES.length - usedCount);
+}
+
+function render() {
+  updateStats();
+  const q = searchText.trim().toUpperCase();
+  const frag = document.createDocumentFragment();
+  let shown = 0;
+
+  for (let i = 0; i < CODES.length; i++) {
+    const code = CODES[i];
+    const num = i + 1;
+    const usedTs = usedMap[code];
+    const isUsed = !!usedTs;
+
+    if (currentFilter === 'unused' && isUsed) continue;
+    if (currentFilter === 'used' && !isUsed) continue;
+    if (q && !code.includes(q) && String(num) !== q && ('#' + num) !== q) continue;
+
+    shown++;
+    const row = document.createElement('div');
+    row.className = 'row' + (isUsed ? ' used' : '');
+
+    const left = document.createElement('div');
+    left.className = 'left';
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+
+    const idx = document.createElement('span');
+    idx.className = 'idx';
+    idx.textContent = '#' + num;
+    meta.appendChild(idx);
+
+    const groupBadge = document.createElement('span');
+    groupBadge.className = 'badge' + (num <= 100 ? '' : ' backup');
+    groupBadge.textContent = num <= 100 ? '前100' : '备用';
+    meta.appendChild(groupBadge);
+
+    if (isUsed) {
+      const usedTag = document.createElement('span');
+      usedTag.className = 'badge used-tag';
+      usedTag.textContent = '已用';
+      meta.appendChild(usedTag);
+
+      const t = document.createElement('span');
+      t.className = 'time';
+      t.textContent = formatTime(usedTs);
+      meta.appendChild(t);
+    }
+
+    const codeEl = document.createElement('div');
+    codeEl.className = 'code';
+    codeEl.textContent = code;
+
+    left.appendChild(meta);
+    left.appendChild(codeEl);
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    if (isUsed) {
+      const undoBtn = document.createElement('button');
+      undoBtn.className = 'undo-btn';
+      undoBtn.type = 'button';
+      undoBtn.textContent = '撤销';
+      undoBtn.dataset.action = 'undo';
+      undoBtn.dataset.code = code;
+      actions.appendChild(undoBtn);
+    }
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'copy-btn';
+    copyBtn.type = 'button';
+    copyBtn.textContent = isUsed ? '已用' : '复制';
+    copyBtn.dataset.action = 'copy';
+    copyBtn.dataset.code = code;
+    copyBtn.dataset.num = String(num);
+    actions.appendChild(copyBtn);
+
+    row.appendChild(left);
+    row.appendChild(actions);
+    frag.appendChild(row);
+  }
+
+  elList.innerHTML = '';
+  if (shown === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '当前筛选下没有邀请码';
+    elList.appendChild(empty);
+  } else {
+    elList.appendChild(frag);
+  }
+}
+
+async function handleCopyCode(code, num) {
+  const wasUsed = !!usedMap[code];
+  const msg = buildCopyMessage(code);
+  const ok = await copyText(msg);
+  if (!wasUsed) {
+    usedMap[code] = Date.now();
+    saveUsed();
+    render();
+  }
+  if (ok) {
+    showToast(wasUsed ? ('已再次复制 #' + num + '（该码已标记已用）') : ('已复制 #' + num + ' 并标记为已用'));
+  } else {
+    window.prompt('系统拦截了自动复制，请长按全选复制：', msg);
+  }
+}
+
+async function tryUnlock(pass, remember) {
+  elLockErr.textContent = '';
+  elUnlockBtn.disabled = true;
+  elUnlockBtn.textContent = '解密中...';
+  try {
+    CODES = await decryptCodes(pass);
+    if (remember) {
+      try { localStorage.setItem(PASS_KEY, pass.trim()); } catch (_) {}
+    }
+    elLock.style.display = 'none';
+    elApp.classList.add('ready');
+    render();
+    return true;
+  } catch (_) {
+    elLockErr.textContent = '口令不对，请重新输入';
+    try { localStorage.removeItem(PASS_KEY); } catch (_) {}
+    return false;
+  } finally {
+    elUnlockBtn.disabled = false;
+    elUnlockBtn.textContent = '解锁';
+  }
+}
+
+document.getElementById('lock-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  tryUnlock(elPassInput.value, elPassRemember.checked);
+});
+
+elList.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const code = btn.dataset.code;
+  if (action === 'copy') {
+    handleCopyCode(code, btn.dataset.num);
+  } else if (action === 'undo') {
+    delete usedMap[code];
+    saveUsed();
+    render();
+    showToast('已恢复为未用');
+  }
+});
+
+document.querySelectorAll('.tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentFilter = tab.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById('search').addEventListener('input', (e) => {
+  searchText = e.target.value || '';
+  render();
+});
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  const idx = CODES.findIndex(c => !usedMap[c]);
+  if (idx === -1) { showToast('全部 500 个邀请码均已用完'); return; }
+  handleCopyCode(CODES[idx], idx + 1);
+});
+
+document.getElementById('btn-tpl').addEventListener('click', () => elTplBox.classList.toggle('open'));
+
+document.getElementById('btn-tpl-save').addEventListener('click', () => {
+  const val = elTplInput.value;
+  if (!val.includes('{CODE}')) { showToast('模板中需要包含 {CODE}'); return; }
+  template = val;
+  try { localStorage.setItem(TPL_KEY, template); } catch (_) {}
+  elTplBox.classList.remove('open');
+  showToast('话术模板已保存');
+});
+
+document.getElementById('btn-tpl-reset').addEventListener('click', () => {
+  template = DEFAULT_TPL;
+  elTplInput.value = DEFAULT_TPL;
+  try { localStorage.removeItem(TPL_KEY); } catch (_) {}
+  showToast('已恢复默认模板');
+});
+
+document.getElementById('btn-export').addEventListener('click', () => {
+  const payload = JSON.stringify({ batchId: '688648', exportedAt: new Date().toISOString(), usedMap }, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'liftx-codes-progress.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  showToast('已导出已用进度备份');
+});
+
+const importInput = document.getElementById('import-file');
+document.getElementById('btn-import').addEventListener('click', () => importInput.click());
+importInput.addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      const incoming = parsed.usedMap || parsed;
+      if (incoming && typeof incoming === 'object') {
+        usedMap = { ...usedMap, ...incoming };
+        saveUsed();
+        render();
+        showToast('已恢复已用进度');
+      }
+    } catch (_) { showToast('备份文件格式不对'); }
+    importInput.value = '';
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('btn-lock').addEventListener('click', () => {
+  try { localStorage.removeItem(PASS_KEY); } catch (_) {}
+  CODES = [];
+  elList.innerHTML = '';
+  elApp.classList.remove('ready');
+  elLock.style.display = 'flex';
+  elPassInput.value = '';
+  showToast('已锁定');
+});
+
+// Auto-unlock if passcode was remembered on this device
+(async () => {
+  let savedPass = null;
+  try { savedPass = localStorage.getItem(PASS_KEY); } catch (_) {}
+  if (savedPass) {
+    await tryUnlock(savedPass, true);
+  }
+})();
+</script>
+</body>
+</html>
